@@ -1,0 +1,13 @@
+name = "islamic-toolkit-api"
+main = "src/index.ts"
+compatibility_date = "2026-04-12"
+compatibility_flags = ["nodejs_compat"]
+
+[[kv_namespaces]]
+binding = "ISLAMIC_CACHE"
+id = "41f71722973d44e8930de11a795b915d"
+preview_id = "1cb9662864d44557b947595fc60f9936"
+
+[vars]
+# RAPIDAPI_PROXY_SECRET is stored as a Worker secret.
+# Set it with: wrangler secret put RAPIDAPI_PROXY_SECRET --name islamic-toolkit-api
