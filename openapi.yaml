@@ -201,14 +201,12 @@ components:
         name_ar:
           type: string
         country_code:
-          type: string
-          nullable: true
+          type: [string, "null"]
           example: DZ
         authority:
           type: string
         authority_url:
-          type: string
-          nullable: true
+          type: [string, "null"]
         method:
           type: string
           enum: [umm-al-qura, announced]
@@ -306,8 +304,7 @@ components:
           type: string
           enum: [hijri, gregorian]
         country:
-          type: string
-          nullable: true
+          type: [string, "null"]
           example: DZ
         hijri_calendar:
           $ref: "#/components/schemas/CalendarInfo"
