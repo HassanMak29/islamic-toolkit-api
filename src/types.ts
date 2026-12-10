@@ -25,23 +25,13 @@ export type PrayerMethodName =
 export type MadhabName = "Shafi" | "Hanafi";
 
 export type HighLatitudeRuleName =
-  | "Recommended"
-  | "MiddleOfTheNight"
-  | "SeventhOfTheNight"
-  | "TwilightAngle";
+  "Recommended" | "MiddleOfTheNight" | "SeventhOfTheNight" | "TwilightAngle";
 
 export type CalendarDirection = "toHijri" | "toGregorian";
 export type CalendarView = "hijri" | "gregorian";
 
 export type CompassDirection =
-  | "N"
-  | "NE"
-  | "E"
-  | "SE"
-  | "S"
-  | "SW"
-  | "W"
-  | "NW";
+  "N" | "NE" | "E" | "SE" | "S" | "SW" | "W" | "NW";
 
 export interface TimeValue {
   formatted: string;

@@ -8,19 +8,30 @@
     "type-check": "tsc --noEmit",
     "cf-typegen": "wrangler types",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "prepare": "husky",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "type": "module",
   "dependencies": {
-    "adhan": "^4.4.3",
+    "adhan": "^4.4.6",
     "hijri-converter": "^1.1.1",
-    "hono": "^4.12.12",
+    "hono": "^5.0.1",
     "tz-lookup": "^6.1.25"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^4.20260411.0",
-    "typescript": "^5.7.3",
-    "vitest": "^4.1.4",
-    "wrangler": "^4.81.1"
+    "@cloudflare/workers-types": "^5.20261209.1",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
+    "prettier": "^3.10.2",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.173.0"
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx,json,md,css,html,yaml,yml}": [
+      "prettier --write"
+    ]
   }
 }

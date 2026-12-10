@@ -1,6 +1,5 @@
 export type ParseResult<T> =
-  | { ok: true; value: T }
-  | { ok: false; message: string };
+  { ok: true; value: T } | { ok: false; message: string };
 
 export interface IsoDateParts {
   year: number;
