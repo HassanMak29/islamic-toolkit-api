@@ -17,17 +17,17 @@ Built on Cloudflare Workers with Hono.
 
 ## Endpoints
 
-| Method | Path | Description |
-| ------ | ---- | ----------- |
-| GET | `/prayer-times?latitude=<lat>&longitude=<lng>` | Prayer times, sunnah times, current prayer, and next prayer |
-| GET | `/qibla?latitude=<lat>&longitude=<lng>` | Qibla direction and compass heading |
-| GET | `/hijri?direction=toHijri&date=2026-04-12` | Convert between Gregorian and Hijri dates |
-| GET | `/holidays?calendar=gregorian&year=2026` | Islamic holiday calendar data |
-| GET | `/names` | All 99 Names of Allah |
-| GET | `/names?number=1` | Single Name of Allah by number |
-| GET | `/zakat?savings=5000&gold_price_per_gram=85&silver_price_per_gram=1.1` | Zakat calculation with nisab comparison |
-| GET | `/health` | Public health check |
-| GET | `/` | Browser tester UI |
+| Method | Path                                                                   | Description                                                 |
+| ------ | ---------------------------------------------------------------------- | ----------------------------------------------------------- |
+| GET    | `/prayer-times?latitude=<lat>&longitude=<lng>`                         | Prayer times, sunnah times, current prayer, and next prayer |
+| GET    | `/qibla?latitude=<lat>&longitude=<lng>`                                | Qibla direction and compass heading                         |
+| GET    | `/hijri?direction=toHijri&date=2026-04-12`                             | Convert between Gregorian and Hijri dates                   |
+| GET    | `/holidays?calendar=gregorian&year=2026`                               | Islamic holiday calendar data                               |
+| GET    | `/names`                                                               | All 99 Names of Allah                                       |
+| GET    | `/names?number=1`                                                      | Single Name of Allah by number                              |
+| GET    | `/zakat?savings=5000&gold_price_per_gram=85&silver_price_per_gram=1.1` | Zakat calculation with nisab comparison                     |
+| GET    | `/health`                                                              | Public health check                                         |
+| GET    | `/`                                                                    | Browser tester UI                                           |
 
 ## Example Response
 

@@ -643,22 +643,119 @@ export function buildUI(proxySecret: string): string {
         padding-top: 20px;
       }
     }
+
+    /* ── Language toggle ───────────────────────────────────────────── */
+    .lang-toggle-wrap {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      z-index: 10;
+    }
+
+    .lang-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: rgba(255,255,255,0.05);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+    }
+
+    .lang-btn:hover {
+      background: rgba(255,255,255,0.1);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    /* ── RTL global adjustments ────────────────────────────────────── */
+    html[dir="rtl"] body {
+      font-family: 'IBM Plex Sans Arabic', 'Space Grotesk', system-ui, sans-serif;
+    }
+
+    html[dir="rtl"] .eyebrow::before {
+      background: linear-gradient(270deg, transparent, var(--warm));
+    }
+
+    html[dir="rtl"] .lang-toggle-wrap {
+      right: auto;
+      left: 20px;
+    }
+
+    html[dir="rtl"] .hero-inner,
+    html[dir="rtl"] .config-grid,
+    html[dir="rtl"] .panel-header,
+    html[dir="rtl"] .tabs,
+    html[dir="rtl"] .form-actions,
+    html[dir="rtl"] .hero-meta,
+    html[dir="rtl"] .tag-row,
+    html[dir="rtl"] .status-bar,
+    html[dir="rtl"] .timeline-card,
+    html[dir="rtl"] .footer {
+      direction: rtl;
+    }
+
+    html[dir="rtl"] label,
+    html[dir="rtl"] .panel-subtitle,
+    html[dir="rtl"] .note,
+    html[dir="rtl"] .metric-footnote,
+    html[dir="rtl"] .metric-label,
+    html[dir="rtl"] .result-card small,
+    html[dir="rtl"] .footer-card p,
+    html[dir="rtl"] .footer-card strong,
+    html[dir="rtl"] summary,
+    html[dir="rtl"] p {
+      text-align: right;
+    }
+
+    html[dir="rtl"] h1,
+    html[dir="rtl"] h2,
+    html[dir="rtl"] h3 {
+      text-align: right;
+    }
+
+    html[dir="rtl"] .result-grid,
+    html[dir="rtl"] .highlight-grid,
+    html[dir="rtl"] .names-grid,
+    html[dir="rtl"] .zakat-grid,
+    html[dir="rtl"] .form-grid {
+      direction: rtl;
+    }
+
+    html[dir="rtl"] .name-card p,
+    html[dir="rtl"] .timeline-card p {
+      text-align: right;
+    }
+
+    html[dir="rtl"] pre {
+      direction: ltr;
+      text-align: left;
+    }
   </style>
 </head>
 <body>
   <div class="shell">
     <section class="hero">
+      <div class="lang-toggle-wrap">
+        <button type="button" class="lang-btn" id="lang-btn" data-i18n="langLabel">العربية</button>
+      </div>
       <div class="hero-inner">
         <img src="/logo.svg" alt="Islamic Toolkit API" class="hero-logo" />
         <div class="hero-copy">
-          <div class="eyebrow">Halal Developer Utilities</div>
+          <div class="eyebrow" data-i18n="eyebrow">Halal Developer Utilities</div>
           <h1>Islamic Toolkit API</h1>
-          <p>Prayer times, Qibla direction, Hijri conversion, curated Islamic holidays, the 99 Names of Allah, and a practical Zakat calculator in one Cloudflare Worker.</p>
+          <p data-i18n="heroDesc">Prayer times, Qibla direction, Hijri conversion, curated Islamic holidays, the 99 Names of Allah, and a practical Zakat calculator in one Cloudflare Worker.</p>
           <div class="hero-meta">
-            <span class="pill">Cloudflare Workers</span>
-            <span class="pill">RapidAPI-ready auth</span>
-            <span class="pill">Edge cached prayer times</span>
-            <span class="pill">Curated static Islamic data</span>
+            <span class="pill" data-i18n="pill1">Cloudflare Workers</span>
+            <span class="pill" data-i18n="pill2">RapidAPI-ready auth</span>
+            <span class="pill" data-i18n="pill3">Edge cached prayer times</span>
+            <span class="pill" data-i18n="pill4">Curated static Islamic data</span>
           </div>
         </div>
       </div>
@@ -667,169 +764,169 @@ export function buildUI(proxySecret: string): string {
     <section class="config-card">
       <div class="config-grid">
         <div>
-          <label for="proxy-secret">RapidAPI Proxy Secret</label>
-          <input id="proxy-secret" type="password" placeholder="Optional for local dev, required when testing the deployed worker directly" />
-          <p class="note">Stored in your browser for convenience. Leave it blank under local wrangler development.</p>
+          <label for="proxy-secret" data-i18n="secretLabel">RapidAPI Proxy Secret</label>
+          <input id="proxy-secret" type="password" placeholder="Your RapidAPI proxy secret" />
+          <p class="note" data-i18n="secretNote">Stored in your browser. Required to authenticate requests through the RapidAPI gateway.</p>
         </div>
-        <button type="button" class="ghost-btn" id="save-secret-btn">Save Secret</button>
-        <button type="button" class="ghost-btn" id="clear-secret-btn">Clear Secret</button>
+        <button type="button" class="ghost-btn" id="save-secret-btn" data-i18n="saveSecret">Save Secret</button>
+        <button type="button" class="ghost-btn" id="clear-secret-btn" data-i18n="clearSecret">Clear Secret</button>
       </div>
     </section>
 
     <div class="tabs" role="tablist" aria-label="Toolkit tabs">
-      <button class="tab-btn active" data-tab="prayer" type="button"><span>🕌</span><strong>Prayer Times</strong></button>
-      <button class="tab-btn" data-tab="qibla" type="button"><span>🧭</span><strong>Qibla</strong></button>
-      <button class="tab-btn" data-tab="hijri" type="button"><span>📅</span><strong>Hijri</strong></button>
-      <button class="tab-btn" data-tab="holidays" type="button"><span>🎉</span><strong>Holidays</strong></button>
-      <button class="tab-btn" data-tab="names" type="button"><span>📿</span><strong>99 Names</strong></button>
-      <button class="tab-btn" data-tab="zakat" type="button"><span>💰</span><strong>Zakat</strong></button>
+      <button class="tab-btn active" data-tab="prayer" type="button"><span>🕌</span><strong data-i18n="tabPrayer">Prayer Times</strong></button>
+      <button class="tab-btn" data-tab="qibla" type="button"><span>🧭</span><strong data-i18n="tabQibla">Qibla</strong></button>
+      <button class="tab-btn" data-tab="hijri" type="button"><span>📅</span><strong data-i18n="tabHijri">Hijri</strong></button>
+      <button class="tab-btn" data-tab="holidays" type="button"><span>🎉</span><strong data-i18n="tabHolidays">Holidays</strong></button>
+      <button class="tab-btn" data-tab="names" type="button"><span>📿</span><strong data-i18n="tabNames">99 Names</strong></button>
+      <button class="tab-btn" data-tab="zakat" type="button"><span>💰</span><strong data-i18n="tabZakat">Zakat</strong></button>
     </div>
 
     <section class="panel-shell">
       <section class="panel active" data-panel="prayer">
         <div class="panel-header">
           <div>
-            <h2 class="panel-title">Prayer Times Engine</h2>
-            <p class="panel-subtitle">Resolve local prayer times with offline timezone lookup, configurable calculation methods, madhab-aware Asr, and cache-backed edge responses.</p>
+            <h2 class="panel-title" data-i18n="prayerTitle">Prayer Times Engine</h2>
+            <p class="panel-subtitle" data-i18n="prayerSubtitle">Retrieve accurate prayer times with offline timezone lookup, configurable calculation methods, madhab-aware Asr, and cache-backed edge responses.</p>
           </div>
-          <div class="panel-badge">12 methods · Cache aware</div>
+          <div class="panel-badge" data-i18n="prayerBadge">12 methods · Cache aware</div>
         </div>
         <div class="form-grid three">
-          <div><label for="prayer-latitude">Latitude</label><input id="prayer-latitude" type="number" step="0.0001" placeholder="51.5074" /></div>
-          <div><label for="prayer-longitude">Longitude</label><input id="prayer-longitude" type="number" step="0.0001" placeholder="-0.1278" /></div>
-          <div><label for="prayer-date">Date</label><input id="prayer-date" type="date" /></div>
-          <div><label for="prayer-timezone">Timezone</label><input id="prayer-timezone" type="text" placeholder="Europe/London" /></div>
-          <div><label for="prayer-method">Method</label><select id="prayer-method"><option>MuslimWorldLeague</option><option>Egyptian</option><option>Karachi</option><option>UmmAlQura</option><option>Dubai</option><option>Qatar</option><option>Kuwait</option><option>MoonsightingCommittee</option><option>Singapore</option><option>Turkey</option><option>Tehran</option><option>NorthAmerica</option></select></div>
-          <div><label for="prayer-madhab">Madhab</label><select id="prayer-madhab"><option>Shafi</option><option>Hanafi</option></select></div>
-          <div><label for="prayer-high-latitude">High Latitude Rule</label><select id="prayer-high-latitude"><option>Recommended</option><option>MiddleOfTheNight</option><option>SeventhOfTheNight</option><option>TwilightAngle</option></select></div>
-          <div><label for="prayer-nocache">Cache</label><select id="prayer-nocache"><option value="0">Use cache</option><option value="1">Force fresh fetch</option></select></div>
+          <div><label for="prayer-latitude" data-i18n="latLabel">Latitude</label><input id="prayer-latitude" type="number" step="0.0001" placeholder="51.5074" /></div>
+          <div><label for="prayer-longitude" data-i18n="lonLabel">Longitude</label><input id="prayer-longitude" type="number" step="0.0001" placeholder="-0.1278" /></div>
+          <div><label for="prayer-date" data-i18n="dateLabel">Date</label><input id="prayer-date" type="date" /></div>
+          <div><label for="prayer-timezone" data-i18n="tzLabel">Timezone</label><input id="prayer-timezone" type="text" placeholder="Europe/London" /></div>
+          <div><label for="prayer-method" data-i18n="methodLabel">Method</label><select id="prayer-method"><option>MuslimWorldLeague</option><option>Egyptian</option><option>Karachi</option><option>UmmAlQura</option><option>Dubai</option><option>Qatar</option><option>Kuwait</option><option>MoonsightingCommittee</option><option>Singapore</option><option>Turkey</option><option>Tehran</option><option>NorthAmerica</option></select></div>
+          <div><label for="prayer-madhab" data-i18n="madhabLabel">Madhab</label><select id="prayer-madhab"><option>Shafi</option><option>Hanafi</option></select></div>
+          <div><label for="prayer-high-latitude" data-i18n="hiLatLabel">High Latitude Rule</label><select id="prayer-high-latitude"><option>Recommended</option><option>MiddleOfTheNight</option><option>SeventhOfTheNight</option><option>TwilightAngle</option></select></div>
+          <div><label for="prayer-nocache" data-i18n="cacheLabel">Cache</label><select id="prayer-nocache"><option value="0">Use cache</option><option value="1">Force fresh fetch</option></select></div>
         </div>
         <div class="form-actions">
-          <button type="button" class="ghost-btn" id="prayer-location-btn">Use My Location</button>
-          <button type="button" class="btn" id="prayer-submit-btn">Get Prayer Times</button>
+          <button type="button" class="ghost-btn" id="prayer-location-btn" data-i18n="useMyLocation">Use My Location</button>
+          <button type="button" class="btn" id="prayer-submit-btn" data-i18n="getPrayerTimes">Get Prayer Times</button>
         </div>
         <div class="status-bar" id="prayer-status"></div>
         <div class="error-banner" id="prayer-error"></div>
         <div id="prayer-output"></div>
-        <details id="prayer-raw-wrapper" style="display:none"><summary>Raw JSON</summary><pre id="prayer-raw"></pre></details>
+        <details id="prayer-raw-wrapper" style="display:none"><summary data-i18n="rawJson">Raw JSON</summary><pre id="prayer-raw"></pre></details>
       </section>
 
       <section class="panel" data-panel="qibla">
         <div class="panel-header">
           <div>
-            <h2 class="panel-title">Qibla Compass</h2>
-            <p class="panel-subtitle">Calculate the bearing to the Kaaba from any coordinates with a compact response that works well for apps, widgets, and travel tools.</p>
+            <h2 class="panel-title" data-i18n="qiblaTitle">Qibla Compass</h2>
+            <p class="panel-subtitle" data-i18n="qiblaSubtitle">Calculate the bearing to the Kaaba from any coordinates with a compact response that works well for apps, widgets, and travel tools.</p>
           </div>
-          <div class="panel-badge">Pure math · No cache</div>
+          <div class="panel-badge" data-i18n="qiblaBadge">Pure math · No cache</div>
         </div>
         <div class="form-grid">
-          <div><label for="qibla-latitude">Latitude</label><input id="qibla-latitude" type="number" step="0.0001" placeholder="40.7128" /></div>
-          <div><label for="qibla-longitude">Longitude</label><input id="qibla-longitude" type="number" step="0.0001" placeholder="-74.0060" /></div>
+          <div><label for="qibla-latitude" data-i18n="latLabel">Latitude</label><input id="qibla-latitude" type="number" step="0.0001" placeholder="40.7128" /></div>
+          <div><label for="qibla-longitude" data-i18n="lonLabel">Longitude</label><input id="qibla-longitude" type="number" step="0.0001" placeholder="-74.0060" /></div>
         </div>
         <div class="form-actions">
-          <button type="button" class="ghost-btn" id="qibla-location-btn">Use My Location</button>
-          <button type="button" class="btn" id="qibla-submit-btn">Find Qibla</button>
+          <button type="button" class="ghost-btn" id="qibla-location-btn" data-i18n="useMyLocation">Use My Location</button>
+          <button type="button" class="btn" id="qibla-submit-btn" data-i18n="findQibla">Find Qibla</button>
         </div>
         <div class="status-bar" id="qibla-status"></div>
         <div class="error-banner" id="qibla-error"></div>
         <div id="qibla-output"></div>
-        <details id="qibla-raw-wrapper" style="display:none"><summary>Raw JSON</summary><pre id="qibla-raw"></pre></details>
+        <details id="qibla-raw-wrapper" style="display:none"><summary data-i18n="rawJson">Raw JSON</summary><pre id="qibla-raw"></pre></details>
       </section>
 
       <section class="panel" data-panel="hijri">
         <div class="panel-header">
           <div>
-            <h2 class="panel-title">Hijri Converter</h2>
-            <p class="panel-subtitle">Convert between Gregorian and Hijri dates with explicit month metadata so clients can render the result without additional lookup tables.</p>
+            <h2 class="panel-title" data-i18n="hijriTitle">Hijri Converter</h2>
+            <p class="panel-subtitle" data-i18n="hijriSubtitle">Convert between Gregorian and Hijri dates with explicit month metadata so clients can render the result without additional lookup tables.</p>
           </div>
-          <div class="panel-badge">Bidirectional conversion</div>
+          <div class="panel-badge" data-i18n="hijriBadge">Bidirectional conversion</div>
         </div>
         <div class="form-grid">
-          <div><label for="hijri-date">Date</label><input id="hijri-date" type="date" /></div>
-          <div><label for="hijri-direction">Direction</label><select id="hijri-direction"><option value="toHijri">Gregorian to Hijri</option><option value="toGregorian">Hijri to Gregorian</option></select></div>
+          <div><label for="hijri-date" data-i18n="dateLabel">Date</label><input id="hijri-date" type="date" /></div>
+          <div><label for="hijri-direction" data-i18n="directionLabel">Direction</label><select id="hijri-direction"><option value="toHijri">Gregorian to Hijri</option><option value="toGregorian">Hijri to Gregorian</option></select></div>
         </div>
         <div class="form-actions">
-          <button type="button" class="ghost-btn" id="hijri-sample-btn">Use 1446-09-01</button>
-          <button type="button" class="btn" id="hijri-submit-btn">Convert Date</button>
+          <button type="button" class="ghost-btn" id="hijri-sample-btn" data-i18n="useSampleDate">Use 1446-09-01</button>
+          <button type="button" class="btn" id="hijri-submit-btn" data-i18n="convertDate">Convert Date</button>
         </div>
         <div class="status-bar" id="hijri-status"></div>
         <div class="error-banner" id="hijri-error"></div>
         <div id="hijri-output"></div>
-        <details id="hijri-raw-wrapper" style="display:none"><summary>Raw JSON</summary><pre id="hijri-raw"></pre></details>
+        <details id="hijri-raw-wrapper" style="display:none"><summary data-i18n="rawJson">Raw JSON</summary><pre id="hijri-raw"></pre></details>
       </section>
 
       <section class="panel" data-panel="holidays">
         <div class="panel-header">
           <div>
-            <h2 class="panel-title">Islamic Holiday Timeline</h2>
-            <p class="panel-subtitle">Query by Gregorian or Hijri year and get back a sorted holiday list with both calendar systems precomputed for your interface.</p>
+            <h2 class="panel-title" data-i18n="holidaysTitle">Islamic Holiday Timeline</h2>
+            <p class="panel-subtitle" data-i18n="holidaysSubtitle">Query by Gregorian or Hijri year and get back a sorted holiday list with both calendar systems precomputed for your interface.</p>
           </div>
-          <div class="panel-badge">Curated observances</div>
+          <div class="panel-badge" data-i18n="holidaysBadge">Curated observances</div>
         </div>
         <div class="form-grid">
-          <div><label for="holidays-year">Year</label><input id="holidays-year" type="number" min="1" max="3000" /></div>
-          <div><label for="holidays-calendar">Calendar</label><select id="holidays-calendar"><option value="gregorian">Gregorian</option><option value="hijri">Hijri</option></select></div>
+          <div><label for="holidays-year" data-i18n="yearLabel">Year</label><input id="holidays-year" type="number" min="1" max="3000" /></div>
+          <div><label for="holidays-calendar" data-i18n="calendarLabel">Calendar</label><select id="holidays-calendar"><option value="gregorian">Gregorian</option><option value="hijri">Hijri</option></select></div>
         </div>
         <div class="form-actions">
-          <button type="button" class="btn" id="holidays-submit-btn">Load Holidays</button>
+          <button type="button" class="btn" id="holidays-submit-btn" data-i18n="loadHolidays">Load Holidays</button>
         </div>
         <div class="status-bar" id="holidays-status"></div>
         <div class="error-banner" id="holidays-error"></div>
         <div id="holidays-output"></div>
-        <details id="holidays-raw-wrapper" style="display:none"><summary>Raw JSON</summary><pre id="holidays-raw"></pre></details>
+        <details id="holidays-raw-wrapper" style="display:none"><summary data-i18n="rawJson">Raw JSON</summary><pre id="holidays-raw"></pre></details>
       </section>
 
       <section class="panel" data-panel="names">
         <div class="panel-header">
           <div>
-            <h2 class="panel-title">99 Names of Allah</h2>
-            <p class="panel-subtitle">Load the full set or target a single name by number. The response includes Arabic script, transliteration, and a concise English meaning.</p>
+            <h2 class="panel-title" data-i18n="namesTitle">99 Names of Allah</h2>
+            <p class="panel-subtitle" data-i18n="namesSubtitle">Load the full set or target a single name by number. The response includes Arabic script, transliteration, and a concise English meaning.</p>
           </div>
-          <div class="panel-badge">Static curated dataset</div>
+          <div class="panel-badge" data-i18n="namesBadge">Static curated dataset</div>
         </div>
         <div class="form-grid">
-          <div><label for="names-number">Name Number</label><input id="names-number" type="number" min="1" max="99" placeholder="Leave blank for all 99" /></div>
+          <div><label for="names-number" data-i18n="nameNumberLabel">Name Number</label><input id="names-number" type="number" min="1" max="99" data-i18n-placeholder="nameNumberPlaceholder" placeholder="Leave blank for all 99" /></div>
         </div>
         <div class="form-actions">
-          <button type="button" class="ghost-btn" id="names-random-btn">Random Name</button>
-          <button type="button" class="btn" id="names-submit-btn">Get Names</button>
+          <button type="button" class="ghost-btn" id="names-random-btn" data-i18n="randomName">Random Name</button>
+          <button type="button" class="btn" id="names-submit-btn" data-i18n="getNames">Get Names</button>
         </div>
         <div class="status-bar" id="names-status"></div>
         <div class="error-banner" id="names-error"></div>
         <div id="names-output"></div>
-        <details id="names-raw-wrapper" style="display:none"><summary>Raw JSON</summary><pre id="names-raw"></pre></details>
+        <details id="names-raw-wrapper" style="display:none"><summary data-i18n="rawJson">Raw JSON</summary><pre id="names-raw"></pre></details>
       </section>
 
       <section class="panel" data-panel="zakat">
         <div class="panel-header">
           <div>
-            <h2 class="panel-title">Zakat Calculator</h2>
-            <p class="panel-subtitle">Estimate Zakat due from savings, gold, and silver values while showing both gold and silver Nisab thresholds for transparency.</p>
+            <h2 class="panel-title" data-i18n="zakatTitle">Zakat Calculator</h2>
+            <p class="panel-subtitle" data-i18n="zakatSubtitle">Estimate Zakat due from savings, gold, and silver values while showing both gold and silver Nisab thresholds for transparency.</p>
           </div>
-          <div class="panel-badge">2.5% calculation</div>
+          <div class="panel-badge" data-i18n="zakatBadge">2.5% calculation</div>
         </div>
         <div class="form-grid three">
-          <div><label for="zakat-savings">Savings</label><input id="zakat-savings" type="number" min="0" step="0.01" placeholder="10000" /></div>
-          <div><label for="zakat-gold-grams">Gold Grams</label><input id="zakat-gold-grams" type="number" min="0" step="0.01" placeholder="0" /></div>
-          <div><label for="zakat-silver-grams">Silver Grams</label><input id="zakat-silver-grams" type="number" min="0" step="0.01" placeholder="0" /></div>
-          <div><label for="zakat-gold-price">Gold Price / Gram</label><input id="zakat-gold-price" type="number" min="0" step="0.01" placeholder="70" /></div>
-          <div><label for="zakat-silver-price">Silver Price / Gram</label><input id="zakat-silver-price" type="number" min="0" step="0.01" placeholder="0.9" /></div>
+          <div><label for="zakat-savings" data-i18n="savingsLabel">Savings</label><input id="zakat-savings" type="number" min="0" step="0.01" placeholder="10000" /></div>
+          <div><label for="zakat-gold-grams" data-i18n="goldGramsLabel">Gold Grams</label><input id="zakat-gold-grams" type="number" min="0" step="0.01" placeholder="0" /></div>
+          <div><label for="zakat-silver-grams" data-i18n="silverGramsLabel">Silver Grams</label><input id="zakat-silver-grams" type="number" min="0" step="0.01" placeholder="0" /></div>
+          <div><label for="zakat-gold-price" data-i18n="goldPriceLabel">Gold Price / Gram</label><input id="zakat-gold-price" type="number" min="0" step="0.01" placeholder="70" /></div>
+          <div><label for="zakat-silver-price" data-i18n="silverPriceLabel">Silver Price / Gram</label><input id="zakat-silver-price" type="number" min="0" step="0.01" placeholder="0.9" /></div>
         </div>
         <div class="form-actions">
-          <button type="button" class="ghost-btn" id="zakat-sample-btn">Load Example</button>
-          <button type="button" class="btn" id="zakat-submit-btn">Calculate Zakat</button>
+          <button type="button" class="ghost-btn" id="zakat-sample-btn" data-i18n="loadExample">Load Example</button>
+          <button type="button" class="btn" id="zakat-submit-btn" data-i18n="calculateZakat">Calculate Zakat</button>
         </div>
         <div class="status-bar" id="zakat-status"></div>
         <div class="error-banner" id="zakat-error"></div>
         <div id="zakat-output"></div>
-        <details id="zakat-raw-wrapper" style="display:none"><summary>Raw JSON</summary><pre id="zakat-raw"></pre></details>
+        <details id="zakat-raw-wrapper" style="display:none"><summary data-i18n="rawJson">Raw JSON</summary><pre id="zakat-raw"></pre></details>
       </section>
     </section>
 
     <section class="footer">
-      <article class="footer-card"><strong>RapidAPI Ready</strong><p>Every protected route accepts the RapidAPI proxy secret header injected by the gateway.</p></article>
-      <article class="footer-card"><strong>Health Endpoint</strong><a href="/health">Open /health</a></article>
-      <article class="footer-card"><strong>Logo Asset</strong><a href="/logo.svg">Open /logo.svg</a></article>
+      <article class="footer-card"><strong data-i18n="footer1Title">RapidAPI Ready</strong><p data-i18n="footer1Desc">Every protected route accepts the RapidAPI proxy secret header injected by the gateway.</p></article>
+      <article class="footer-card"><strong data-i18n="footer2Title">Health Endpoint</strong><a href="/health" data-i18n="openHealth">Open /health</a></article>
+      <article class="footer-card"><strong data-i18n="footer3Title">Logo Asset</strong><a href="/logo.svg" data-i18n="openLogo">Open /logo.svg</a></article>
     </section>
   </div>
 
@@ -837,6 +934,213 @@ export function buildUI(proxySecret: string): string {
     (function () {
       'use strict';
 
+      /* ── Translations ─────────────────────────────────────────────── */
+      var LANG = 'en';
+      var LANG_KEY = 'islamic-toolkit-api:lang';
+
+      var TRANSLATIONS = {
+        en: {
+          eyebrow: 'Halal Developer Utilities',
+          heroDesc: 'Prayer times, Qibla direction, Hijri conversion, curated Islamic holidays, the 99 Names of Allah, and a practical Zakat calculator in one Cloudflare Worker.',
+          pill1: 'Cloudflare Workers', pill2: 'RapidAPI-ready auth', pill3: 'Edge cached prayer times', pill4: 'Curated static Islamic data',
+          secretLabel: 'RapidAPI Proxy Secret',
+          secretNote: 'Stored in your browser. Required to authenticate requests through the RapidAPI gateway.',
+          saveSecret: 'Save Secret', clearSecret: 'Clear Secret',
+          tabPrayer: 'Prayer Times', tabQibla: 'Qibla', tabHijri: 'Hijri', tabHolidays: 'Holidays', tabNames: '99 Names', tabZakat: 'Zakat',
+          prayerTitle: 'Prayer Times Engine',
+          prayerSubtitle: 'Retrieve accurate prayer times with offline timezone lookup, configurable calculation methods, madhab-aware Asr, and cache-backed edge responses.',
+          prayerBadge: '12 methods · Cache aware',
+          latLabel: 'Latitude', lonLabel: 'Longitude', dateLabel: 'Date', tzLabel: 'Timezone',
+          methodLabel: 'Method', madhabLabel: 'Madhab', hiLatLabel: 'High Latitude Rule', cacheLabel: 'Cache',
+          cacheUse: 'Use cache', cacheFresh: 'Force fresh fetch',
+          useMyLocation: 'Use My Location', getPrayerTimes: 'Get Prayer Times',
+          qiblaTitle: 'Qibla Compass',
+          qiblaSubtitle: 'Calculate the bearing to the Kaaba from any coordinates with a compact response that works well for apps, widgets, and travel tools.',
+          qiblaBadge: 'Pure math · No cache', findQibla: 'Find Qibla',
+          hijriTitle: 'Hijri Converter',
+          hijriSubtitle: 'Convert between Gregorian and Hijri dates with explicit month metadata so clients can render the result without additional lookup tables.',
+          hijriBadge: 'Bidirectional conversion',
+          directionLabel: 'Direction', hijriToHijri: 'Gregorian to Hijri', hijriToGregorian: 'Hijri to Gregorian',
+          useSampleDate: 'Use 1446-09-01', convertDate: 'Convert Date',
+          holidaysTitle: 'Islamic Holiday Timeline',
+          holidaysSubtitle: 'Query by Gregorian or Hijri year and get back a sorted holiday list with both calendar systems precomputed for your interface.',
+          holidaysBadge: 'Curated observances',
+          yearLabel: 'Year', calendarLabel: 'Calendar', calGregorian: 'Gregorian', calHijri: 'Hijri',
+          loadHolidays: 'Load Holidays',
+          namesTitle: '99 Names of Allah',
+          namesSubtitle: 'Load the full set or target a single name by number. The response includes Arabic script, transliteration, and a concise English meaning.',
+          namesBadge: 'Static curated dataset',
+          nameNumberLabel: 'Name Number', nameNumberPlaceholder: 'Leave blank for all 99',
+          randomName: 'Random Name', getNames: 'Get Names',
+          zakatTitle: 'Zakat Calculator',
+          zakatSubtitle: 'Estimate Zakat due from savings, gold, and silver values while showing both gold and silver Nisab thresholds for transparency.',
+          zakatBadge: '2.5% calculation',
+          savingsLabel: 'Savings', goldGramsLabel: 'Gold Grams', silverGramsLabel: 'Silver Grams',
+          goldPriceLabel: 'Gold Price / Gram', silverPriceLabel: 'Silver Price / Gram',
+          loadExample: 'Load Example', calculateZakat: 'Calculate Zakat',
+          footer1Title: 'RapidAPI Ready',
+          footer1Desc: 'Every protected route accepts the RapidAPI proxy secret header injected by the gateway.',
+          footer2Title: 'Health Endpoint', footer3Title: 'Logo Asset',
+          openHealth: 'Open /health', openLogo: 'Open /logo.svg',
+          rawJson: 'Raw JSON',
+          /* Dynamic result labels */
+          nextPrayer: 'Next Prayer', currentPrayer: 'Current Prayer',
+          unavailable: 'Unavailable', outsideRange: 'Outside today range',
+          fajr: 'Fajr', sunrise: 'Sunrise', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha',
+          middleNight: 'Middle of the Night', lastThird: 'Last Third of the Night',
+          directionRes: 'Direction', compass: 'Compass',
+          directionDesc: 'Bearing from true north toward the Kaaba.',
+          compassDesc: 'Useful for compass-style mobile indicators.',
+          inputLabel: 'Input', outputLabel: 'Output',
+          obligatory: 'Obligatory', belowNisab: 'Below Nisab',
+          zakatDue: 'Zakat Due', totalWealth: 'Total Wealth', wealthDesc: 'Savings + gold + silver',
+          statusLabel: 'Status', preferredThreshold: 'Preferred threshold',
+          goldStandard: 'Gold Standard', silverStandard: 'Silver Standard',
+          thresholdReached: 'Threshold reached', thresholdNotReached: 'Threshold not reached',
+          savingsTag: 'Savings', goldValueTag: 'Gold value', silverValueTag: 'Silver value',
+          appliedRate: 'Applied rate',
+          result: 'result', results: 'results',
+          tzSource: 'Timezone source', methodTag: 'Method', highLatTag: 'High Latitude',
+          gregorianTag: 'Gregorian', hijriTag: 'Hijri', directionTag: 'Direction',
+          latTag: 'Latitude', lonTag: 'Longitude',
+          /* Status / error */
+          secretSaved: 'Secret saved.', secretCleared: 'Secret cleared.', ready: 'Ready',
+          responseReceived: 'Response received',
+          calculating: 'Calculating…', finding: 'Finding…', converting: 'Converting…', loading: 'Loading…',
+          prayerErr: 'Prayer-times request failed.', qiblaErr: 'Qibla request failed.',
+          hijriErr: 'Hijri conversion failed.', holidayErr: 'Holiday lookup failed.',
+          namesErr: 'Names lookup failed.', zakatErr: 'Zakat calculation failed.',
+          netPrayer: 'Network error while retrieving prayer times.',
+          netQibla: 'Network error while calculating the Qibla direction.',
+          netHijri: 'Network error while converting the date.',
+          netHolidays: 'Network error while loading Islamic holidays.',
+          netNames: 'Network error while loading the Names of Allah.',
+          netZakat: 'Network error while calculating Zakat.',
+          geoUnavail: 'Geolocation is not available in this browser.',
+          locError: 'Unable to access your location.',
+          langLabel: 'العربية'
+        },
+        ar: {
+          eyebrow: 'أدوات المطور الحلال',
+          heroDesc: 'أوقات الصلاة، اتجاه القبلة، التحويل الهجري، المناسبات الإسلامية، أسماء الله الحسنى، وحاسبة الزكاة — كل ذلك في عامل Cloudflare واحد.',
+          pill1: 'Cloudflare Workers', pill2: 'مصادقة RapidAPI', pill3: 'أوقات صلاة مخزنة مؤقتاً', pill4: 'بيانات إسلامية منسقة',
+          secretLabel: 'المفتاح السري لـ RapidAPI',
+          secretNote: 'مخزن في متصفحك. مطلوب للمصادقة عبر بوابة RapidAPI.',
+          saveSecret: 'حفظ المفتاح', clearSecret: 'مسح المفتاح',
+          tabPrayer: 'أوقات الصلاة', tabQibla: 'القبلة', tabHijri: 'التقويم الهجري', tabHolidays: 'المناسبات', tabNames: 'أسماء الله', tabZakat: 'الزكاة',
+          prayerTitle: 'محرك أوقات الصلاة',
+          prayerSubtitle: 'احصل على أوقات الصلاة الدقيقة مع البحث عن المنطقة الزمنية دون إنترنت، وطرق حساب قابلة للتهيئة، وعصر حسب المذهب.',
+          prayerBadge: '١٢ طريقة · دعم التخزين المؤقت',
+          latLabel: 'خط العرض', lonLabel: 'خط الطول', dateLabel: 'التاريخ', tzLabel: 'المنطقة الزمنية',
+          methodLabel: 'طريقة الحساب', madhabLabel: 'المذهب', hiLatLabel: 'قاعدة خطوط العرض العليا', cacheLabel: 'التخزين المؤقت',
+          cacheUse: 'استخدام التخزين المؤقت', cacheFresh: 'جلب جديد',
+          useMyLocation: 'استخدم موقعي', getPrayerTimes: 'احصل على أوقات الصلاة',
+          qiblaTitle: 'بوصلة القبلة',
+          qiblaSubtitle: 'احسب الاتجاه نحو الكعبة المشرفة من أي إحداثيات مع استجابة مدمجة مثالية للتطبيقات والأدوات.',
+          qiblaBadge: 'رياضيات بحتة · بدون تخزين مؤقت', findQibla: 'تحديد اتجاه القبلة',
+          hijriTitle: 'محوّل التاريخ الهجري',
+          hijriSubtitle: 'حوّل بين التاريخين الميلادي والهجري مع بيانات وصفية للشهر تتيح للعميل عرض النتيجة مباشرةً.',
+          hijriBadge: 'تحويل ثنائي الاتجاه',
+          directionLabel: 'الاتجاه', hijriToHijri: 'من الميلادي إلى الهجري', hijriToGregorian: 'من الهجري إلى الميلادي',
+          useSampleDate: 'استخدم 1446-09-01', convertDate: 'تحويل التاريخ',
+          holidaysTitle: 'المناسبات الإسلامية',
+          holidaysSubtitle: 'استعلم بالسنة الميلادية أو الهجرية واحصل على قائمة مناسبات مرتبة مع كلا نظامي التقويم.',
+          holidaysBadge: 'مناسبات منسقة',
+          yearLabel: 'السنة', calendarLabel: 'التقويم', calGregorian: 'ميلادي', calHijri: 'هجري',
+          loadHolidays: 'عرض المناسبات',
+          namesTitle: 'أسماء الله الحسنى',
+          namesSubtitle: 'اعرض الأسماء التسعة والتسعين كاملةً أو استهدف اسماً بعينه. تتضمن الاستجابة الكتابة العربية والنطق والمعنى.',
+          namesBadge: 'بيانات ثابتة منسقة',
+          nameNumberLabel: 'رقم الاسم', nameNumberPlaceholder: 'اتركه فارغاً للحصول على جميع الأسماء',
+          randomName: 'اسم عشوائي', getNames: 'عرض الأسماء',
+          zakatTitle: 'حاسبة الزكاة',
+          zakatSubtitle: 'قدّر الزكاة الواجبة من المدخرات والذهب والفضة مع عرض حد النصاب لكليهما.',
+          zakatBadge: 'نسبة 2.5%',
+          savingsLabel: 'المدخرات', goldGramsLabel: 'الذهب (غرام)', silverGramsLabel: 'الفضة (غرام)',
+          goldPriceLabel: 'سعر الذهب / غرام', silverPriceLabel: 'سعر الفضة / غرام',
+          loadExample: 'تحميل مثال', calculateZakat: 'احسب الزكاة',
+          footer1Title: 'جاهز لـ RapidAPI',
+          footer1Desc: 'كل مسار محمي يقبل رأس المفتاح السري لـ RapidAPI المُحقن من البوابة.',
+          footer2Title: 'نقطة فحص الصحة', footer3Title: 'ملف الشعار',
+          openHealth: 'فتح /health', openLogo: 'فتح /logo.svg',
+          rawJson: 'JSON الخام',
+          nextPrayer: 'الصلاة القادمة', currentPrayer: 'الصلاة الحالية',
+          unavailable: 'غير متاح', outsideRange: 'خارج نطاق اليوم',
+          fajr: 'الفجر', sunrise: 'الشروق', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء',
+          middleNight: 'منتصف الليل', lastThird: 'آخر ثلث الليل',
+          directionRes: 'الاتجاه', compass: 'البوصلة',
+          directionDesc: 'الزاوية من الشمال الحقيقي نحو الكعبة المشرفة.',
+          compassDesc: 'مفيد لمؤشرات البوصلة في التطبيقات.',
+          inputLabel: 'المدخلات', outputLabel: 'النتيجة',
+          obligatory: 'واجبة', belowNisab: 'دون النصاب',
+          zakatDue: 'الزكاة الواجبة', totalWealth: 'إجمالي الثروة', wealthDesc: 'مدخرات + ذهب + فضة',
+          statusLabel: 'الحالة', preferredThreshold: 'الحد المفضل',
+          goldStandard: 'نصاب الذهب', silverStandard: 'نصاب الفضة',
+          thresholdReached: 'تم بلوغ النصاب', thresholdNotReached: 'لم يُبلغ النصاب',
+          savingsTag: 'المدخرات', goldValueTag: 'قيمة الذهب', silverValueTag: 'قيمة الفضة',
+          appliedRate: 'نسبة مطبقة',
+          result: 'نتيجة', results: 'نتائج',
+          tzSource: 'مصدر المنطقة الزمنية', methodTag: 'الطريقة', highLatTag: 'خطوط العرض العليا',
+          gregorianTag: 'ميلادي', hijriTag: 'هجري', directionTag: 'الاتجاه',
+          latTag: 'خط العرض', lonTag: 'خط الطول',
+          secretSaved: 'تم حفظ المفتاح.', secretCleared: 'تم مسح المفتاح.', ready: 'جاهز',
+          responseReceived: 'تم استلام الاستجابة',
+          calculating: 'جارٍ الحساب…', finding: 'جارٍ البحث…', converting: 'جارٍ التحويل…', loading: 'جارٍ التحميل…',
+          prayerErr: 'فشل طلب أوقات الصلاة.', qiblaErr: 'فشل طلب القبلة.',
+          hijriErr: 'فشل تحويل التاريخ.', holidayErr: 'فشل البحث عن المناسبات.',
+          namesErr: 'فشل البحث عن الأسماء.', zakatErr: 'فشل حساب الزكاة.',
+          netPrayer: 'خطأ في الشبكة أثناء جلب أوقات الصلاة.',
+          netQibla: 'خطأ في الشبكة أثناء حساب اتجاه القبلة.',
+          netHijri: 'خطأ في الشبكة أثناء تحويل التاريخ.',
+          netHolidays: 'خطأ في الشبكة أثناء تحميل المناسبات الإسلامية.',
+          netNames: 'خطأ في الشبكة أثناء تحميل أسماء الله.',
+          netZakat: 'خطأ في الشبكة أثناء حساب الزكاة.',
+          geoUnavail: 'خاصية تحديد الموقع غير متاحة في هذا المتصفح.',
+          locError: 'تعذّر الوصول إلى موقعك.',
+          langLabel: 'English'
+        }
+      };
+
+      function t(key) {
+        var tr = TRANSLATIONS[LANG];
+        return (tr && tr[key] !== undefined) ? tr[key] : (TRANSLATIONS.en[key] || key);
+      }
+
+      function applyLanguage(lang) {
+        LANG = lang;
+        var isRtl = lang === 'ar';
+        document.documentElement.lang = lang;
+        document.documentElement.dir = isRtl ? 'rtl' : 'ltr';
+
+        /* Translate all data-i18n elements */
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          var key = el.getAttribute('data-i18n');
+          el.textContent = t(key);
+        });
+
+        /* Translate placeholder attributes */
+        document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
+          var key = el.getAttribute('data-i18n-placeholder');
+          el.placeholder = t(key);
+        });
+
+        /* Translate select options */
+        var cacheOpts = document.querySelectorAll('#prayer-nocache option');
+        if (cacheOpts[0]) cacheOpts[0].textContent = t('cacheUse');
+        if (cacheOpts[1]) cacheOpts[1].textContent = t('cacheFresh');
+
+        var dirOpts = document.querySelectorAll('#hijri-direction option');
+        if (dirOpts[0]) dirOpts[0].textContent = t('hijriToHijri');
+        if (dirOpts[1]) dirOpts[1].textContent = t('hijriToGregorian');
+
+        var calOpts = document.querySelectorAll('#holidays-calendar option');
+        if (calOpts[0]) calOpts[0].textContent = t('calGregorian');
+        if (calOpts[1]) calOpts[1].textContent = t('calHijri');
+
+        localStorage.setItem(LANG_KEY, lang);
+      }
+
+      /* ── Bootstrap ────────────────────────────────────────────────── */
       var DEFAULT_SECRET = ${JSON.stringify(proxySecret)};
       var SECRET_KEY = 'islamic-toolkit-api:proxy-secret';
 
@@ -849,12 +1153,16 @@ export function buildUI(proxySecret: string): string {
       var browserTimezone = 'UTC';
       try {
         browserTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-      } catch (_error) {}
+      } catch (_e) {}
 
       hydrateDefaults();
       wireTabs();
       wireSecretControls();
       wireActions();
+      wireLangToggle();
+
+      /* Apply saved language after all wiring (so buttons are available) */
+      applyLanguage(localStorage.getItem(LANG_KEY) || 'en');
 
       function hydrateDefaults() {
         var storedSecret = localStorage.getItem(SECRET_KEY) || DEFAULT_SECRET;
@@ -876,16 +1184,18 @@ export function buildUI(proxySecret: string): string {
         document.getElementById('zakat-silver-grams').value = '0';
       }
 
+      function wireLangToggle() {
+        document.getElementById('lang-btn').addEventListener('click', function () {
+          applyLanguage(LANG === 'en' ? 'ar' : 'en');
+        });
+      }
+
       function wireTabs() {
         tabButtons.forEach(function (button) {
           button.addEventListener('click', function () {
             var target = button.getAttribute('data-tab');
-            tabButtons.forEach(function (candidate) {
-              candidate.classList.toggle('active', candidate === button);
-            });
-            panels.forEach(function (panel) {
-              panel.classList.toggle('active', panel.getAttribute('data-panel') === target);
-            });
+            tabButtons.forEach(function (c) { c.classList.toggle('active', c === button); });
+            panels.forEach(function (p) { p.classList.toggle('active', p.getAttribute('data-panel') === target); });
           });
         });
       }
@@ -893,13 +1203,12 @@ export function buildUI(proxySecret: string): string {
       function wireSecretControls() {
         saveSecretBtn.addEventListener('click', function () {
           localStorage.setItem(SECRET_KEY, proxySecretInput.value.trim());
-          flashStatus('prayer', 'Secret saved locally.', 'Ready');
+          flashStatus('prayer', t('secretSaved'), t('ready'));
         });
-
         clearSecretBtn.addEventListener('click', function () {
           localStorage.removeItem(SECRET_KEY);
           proxySecretInput.value = '';
-          flashStatus('prayer', 'Saved secret cleared.', 'Ready');
+          flashStatus('prayer', t('secretCleared'), t('ready'));
         });
       }
 
@@ -914,7 +1223,6 @@ export function buildUI(proxySecret: string): string {
         document.getElementById('names-random-btn').addEventListener('click', function () {
           document.getElementById('names-number').value = String(1 + Math.floor(Math.random() * 99));
         });
-
         document.getElementById('zakat-sample-btn').addEventListener('click', function () {
           document.getElementById('zakat-savings').value = '10000';
           document.getElementById('zakat-gold-grams').value = '5';
@@ -922,58 +1230,47 @@ export function buildUI(proxySecret: string): string {
           document.getElementById('zakat-gold-price').value = '70';
           document.getElementById('zakat-silver-price').value = '0.9';
         });
-
         document.getElementById('hijri-sample-btn').addEventListener('click', function () {
           document.getElementById('hijri-direction').value = 'toGregorian';
           document.getElementById('hijri-date').value = '1446-09-01';
         });
-
         document.getElementById('prayer-location-btn').addEventListener('click', function () {
           useCurrentLocation('prayer-latitude', 'prayer-longitude');
         });
-
         document.getElementById('qibla-location-btn').addEventListener('click', function () {
           useCurrentLocation('qibla-latitude', 'qibla-longitude');
         });
       }
 
-      function useCurrentLocation(latitudeId, longitudeId) {
-        if (!navigator.geolocation) {
-          alert('Geolocation is not available in this browser.');
-          return;
-        }
-
+      function useCurrentLocation(latId, lonId) {
+        if (!navigator.geolocation) { alert(t('geoUnavail')); return; }
         navigator.geolocation.getCurrentPosition(
-          function (position) {
-            document.getElementById(latitudeId).value = position.coords.latitude.toFixed(4);
-            document.getElementById(longitudeId).value = position.coords.longitude.toFixed(4);
+          function (pos) {
+            document.getElementById(latId).value = pos.coords.latitude.toFixed(4);
+            document.getElementById(lonId).value = pos.coords.longitude.toFixed(4);
           },
-          function () {
-            alert('Unable to access your location.');
-          },
+          function () { alert(t('locError')); },
           { enableHighAccuracy: true, timeout: 10000 }
         );
       }
 
-      function getSecret() {
-        return proxySecretInput.value.trim();
-      }
+      function getSecret() { return proxySecretInput.value.trim(); }
 
       function flashStatus(prefix, left, right) {
-        var status = document.getElementById(prefix + '-status');
-        status.classList.add('show');
-        status.innerHTML = '<span>' + escapeHtml(left) + '</span><span>' + escapeHtml(right) + '</span>';
+        var s = document.getElementById(prefix + '-status');
+        s.classList.add('show');
+        s.innerHTML = '<span>' + escapeHtml(left) + '</span><span>' + escapeHtml(right) + '</span>';
       }
 
-      function setBusy(prefix, isBusy, label) {
-        var button = document.getElementById(prefix + '-submit-btn');
-        if (!button) return;
-        button.disabled = isBusy;
+      function setBusy(prefix, isBusy, busyKey) {
+        var btn = document.getElementById(prefix + '-submit-btn');
+        if (!btn) return;
+        btn.disabled = isBusy;
         if (isBusy) {
-          button.dataset.originalText = button.textContent;
-          button.textContent = label;
-        } else if (button.dataset.originalText) {
-          button.textContent = button.dataset.originalText;
+          btn.textContent = t(busyKey);
+        } else {
+          var key = btn.getAttribute('data-i18n');
+          if (key) btn.textContent = t(key);
         }
       }
 
@@ -981,15 +1278,15 @@ export function buildUI(proxySecret: string): string {
         document.getElementById(prefix + '-error').classList.remove('show');
         document.getElementById(prefix + '-error').textContent = '';
         document.getElementById(prefix + '-output').innerHTML = '';
-        var rawWrapper = document.getElementById(prefix + '-raw-wrapper');
-        rawWrapper.style.display = 'none';
+        var rw = document.getElementById(prefix + '-raw-wrapper');
+        rw.style.display = 'none';
         document.getElementById(prefix + '-raw').textContent = '';
       }
 
       function showError(prefix, message) {
-        var error = document.getElementById(prefix + '-error');
-        error.textContent = message;
-        error.classList.add('show');
+        var e = document.getElementById(prefix + '-error');
+        e.textContent = message;
+        e.classList.add('show');
       }
 
       function showRaw(prefix, payload) {
@@ -999,19 +1296,13 @@ export function buildUI(proxySecret: string): string {
 
       async function apiGet(path, params) {
         var query = new URLSearchParams();
-        Object.keys(params).forEach(function (key) {
-          var value = params[key];
-          if (value !== undefined && value !== null && String(value).trim().length > 0) {
-            query.set(key, String(value));
-          }
+        Object.keys(params).forEach(function (k) {
+          var v = params[k];
+          if (v !== undefined && v !== null && String(v).trim().length > 0) query.set(k, String(v));
         });
-
         var headers = {};
         var secret = getSecret();
-        if (secret) {
-          headers['X-RapidAPI-Proxy-Secret'] = secret;
-        }
-
+        if (secret) headers['X-RapidAPI-Proxy-Secret'] = secret;
         var start = performance.now();
         var response = await fetch(path + '?' + query.toString(), { headers: headers });
         var duration = Math.round(performance.now() - start);
@@ -1020,20 +1311,18 @@ export function buildUI(proxySecret: string): string {
       }
 
       function updateStatus(prefix, result) {
-        var status = document.getElementById(prefix + '-status');
-        status.classList.add('show');
+        var s = document.getElementById(prefix + '-status');
+        s.classList.add('show');
         var cache = result.response.headers.get('X-Cache');
         var right = 'HTTP ' + result.response.status + ' · ' + result.duration + 'ms';
-        if (cache) {
-          right += ' · X-Cache ' + cache;
-        }
-        status.innerHTML = '<span>Response received</span><span>' + escapeHtml(right) + '</span>';
+        if (cache) right += ' · X-Cache ' + cache;
+        s.innerHTML = '<span>' + escapeHtml(t('responseReceived')) + '</span><span>' + escapeHtml(right) + '</span>';
       }
 
       async function handlePrayer() {
         var prefix = 'prayer';
         clearResult(prefix);
-        setBusy(prefix, true, 'Calculating...');
+        setBusy(prefix, true, 'calculating');
         try {
           var result = await apiGet('/prayer-times', {
             latitude: document.getElementById('prayer-latitude').value,
@@ -1048,46 +1337,41 @@ export function buildUI(proxySecret: string): string {
           updateStatus(prefix, result);
           showRaw(prefix, result.payload);
           if (!result.response.ok) {
-            showError(prefix, result.payload.message || 'Prayer-times request failed.');
+            showError(prefix, result.payload.message || t('prayerErr'));
             return;
           }
-
-          var timings = result.payload.timings;
-          var html = '';
-          html += '<div class="highlight-grid">';
-          html += highlightCard('Next Prayer', result.payload.next_prayer ? result.payload.next_prayer.name + ' · ' + result.payload.next_prayer.time.formatted : 'Unavailable', 'Timezone: ' + result.payload.coordinates.timezone);
-          html += highlightCard('Current Prayer', result.payload.current_prayer || 'Outside today range', 'Method: ' + result.payload.settings.method + ' · ' + result.payload.settings.madhab);
-          html += '</div>';
-          html += '<div class="result-grid">';
-          html += timeCard('Fajr', timings.fajr.formatted, timings.fajr.iso);
-          html += timeCard('Sunrise', timings.sunrise.formatted, timings.sunrise.iso);
-          html += timeCard('Dhuhr', timings.dhuhr.formatted, timings.dhuhr.iso);
-          html += timeCard('Asr', timings.asr.formatted, timings.asr.iso);
-          html += timeCard('Maghrib', timings.maghrib.formatted, timings.maghrib.iso);
-          html += timeCard('Isha', timings.isha.formatted, timings.isha.iso);
-          html += '</div>';
-          html += '<div class="highlight-grid">';
-          html += highlightCard('Middle of the Night', result.payload.sunnah.middle_of_the_night.formatted, result.payload.sunnah.middle_of_the_night.iso);
-          html += highlightCard('Last Third of the Night', result.payload.sunnah.last_third_of_the_night.formatted, result.payload.sunnah.last_third_of_the_night.iso);
-          html += '</div>';
-          html += '<div class="tag-row">';
-          html += tag('Gregorian ' + result.payload.date.gregorian.iso);
-          html += tag('Hijri ' + result.payload.date.hijri.iso);
-          html += tag('High Latitude ' + result.payload.settings.high_latitude_rule);
-          html += tag('Timezone source ' + result.payload.coordinates.timezone_source);
+          var tm = result.payload.timings;
+          var html = '<div class="highlight-grid">';
+          html += highlightCard(t('nextPrayer'), result.payload.next_prayer ? result.payload.next_prayer.name + ' · ' + result.payload.next_prayer.time.formatted : t('unavailable'), t('tzSource') + ': ' + result.payload.coordinates.timezone);
+          html += highlightCard(t('currentPrayer'), result.payload.current_prayer || t('outsideRange'), t('methodTag') + ': ' + result.payload.settings.method + ' · ' + result.payload.settings.madhab);
+          html += '</div><div class="result-grid">';
+          html += timeCard(t('fajr'), tm.fajr.formatted, tm.fajr.iso);
+          html += timeCard(t('sunrise'), tm.sunrise.formatted, tm.sunrise.iso);
+          html += timeCard(t('dhuhr'), tm.dhuhr.formatted, tm.dhuhr.iso);
+          html += timeCard(t('asr'), tm.asr.formatted, tm.asr.iso);
+          html += timeCard(t('maghrib'), tm.maghrib.formatted, tm.maghrib.iso);
+          html += timeCard(t('isha'), tm.isha.formatted, tm.isha.iso);
+          html += '</div><div class="highlight-grid">';
+          html += highlightCard(t('middleNight'), result.payload.sunnah.middle_of_the_night.formatted, result.payload.sunnah.middle_of_the_night.iso);
+          html += highlightCard(t('lastThird'), result.payload.sunnah.last_third_of_the_night.formatted, result.payload.sunnah.last_third_of_the_night.iso);
+          html += '</div><div class="tag-row">';
+          html += tag(t('gregorianTag') + ' ' + result.payload.date.gregorian.iso);
+          html += tag(t('hijriTag') + ' ' + result.payload.date.hijri.iso);
+          html += tag(t('highLatTag') + ' ' + result.payload.settings.high_latitude_rule);
+          html += tag(t('tzSource') + ' ' + result.payload.coordinates.timezone_source);
           html += '</div>';
           document.getElementById(prefix + '-output').innerHTML = html;
-        } catch (_error) {
-          showError(prefix, 'Network error while retrieving prayer times.');
+        } catch (_e) {
+          showError(prefix, t('netPrayer'));
         } finally {
-          setBusy(prefix, false, 'Get Prayer Times');
+          setBusy(prefix, false);
         }
       }
 
       async function handleQibla() {
         var prefix = 'qibla';
         clearResult(prefix);
-        setBusy(prefix, true, 'Finding...');
+        setBusy(prefix, true, 'finding');
         try {
           var result = await apiGet('/qibla', {
             latitude: document.getElementById('qibla-latitude').value,
@@ -1096,31 +1380,28 @@ export function buildUI(proxySecret: string): string {
           updateStatus(prefix, result);
           showRaw(prefix, result.payload);
           if (!result.response.ok) {
-            showError(prefix, result.payload.message || 'Qibla request failed.');
+            showError(prefix, result.payload.message || t('qiblaErr'));
             return;
           }
-
-          var html = '';
-          html += '<div class="highlight-grid">';
-          html += '<article class="highlight-card"><small class="metric-label">Direction</small><div class="big-number">' + escapeHtml(String(result.payload.direction)) + '<span style="font-size:22px">°</span></div><p class="metric-footnote">Bearing from true north toward the Kaaba.</p></article>';
-          html += '<article class="highlight-card"><small class="metric-label">Compass</small><div class="big-number">' + escapeHtml(result.payload.compass) + '</div><p class="metric-footnote">Useful for compass-style mobile indicators.</p></article>';
-          html += '</div>';
-          html += '<div class="tag-row">';
-          html += tag('Latitude ' + result.payload.coordinates.latitude);
-          html += tag('Longitude ' + result.payload.coordinates.longitude);
+          var html = '<div class="highlight-grid">';
+          html += '<article class="highlight-card"><small class="metric-label">' + escapeHtml(t('directionRes')) + '</small><div class="big-number">' + escapeHtml(String(result.payload.direction)) + '<span style="font-size:22px">°</span></div><p class="metric-footnote">' + escapeHtml(t('directionDesc')) + '</p></article>';
+          html += '<article class="highlight-card"><small class="metric-label">' + escapeHtml(t('compass')) + '</small><div class="big-number">' + escapeHtml(result.payload.compass) + '</div><p class="metric-footnote">' + escapeHtml(t('compassDesc')) + '</p></article>';
+          html += '</div><div class="tag-row">';
+          html += tag(t('latTag') + ' ' + result.payload.coordinates.latitude);
+          html += tag(t('lonTag') + ' ' + result.payload.coordinates.longitude);
           html += '</div>';
           document.getElementById(prefix + '-output').innerHTML = html;
-        } catch (_error) {
-          showError(prefix, 'Network error while calculating the Qibla direction.');
+        } catch (_e) {
+          showError(prefix, t('netQibla'));
         } finally {
-          setBusy(prefix, false, 'Find Qibla');
+          setBusy(prefix, false);
         }
       }
 
       async function handleHijri() {
         var prefix = 'hijri';
         clearResult(prefix);
-        setBusy(prefix, true, 'Converting...');
+        setBusy(prefix, true, 'converting');
         try {
           var result = await apiGet('/hijri', {
             date: document.getElementById('hijri-date').value,
@@ -1129,31 +1410,29 @@ export function buildUI(proxySecret: string): string {
           updateStatus(prefix, result);
           showRaw(prefix, result.payload);
           if (!result.response.ok) {
-            showError(prefix, result.payload.message || 'Hijri conversion failed.');
+            showError(prefix, result.payload.message || t('hijriErr'));
             return;
           }
-
-          var input = result.payload.input;
-          var output = result.payload.output;
-          var inputMeta = input.month_name_ar ? input.month_name_en + ' · ' + input.month_name_ar : input.month_name_en + ' · ' + input.weekday_en;
-          var outputMeta = output.month_name_ar ? output.month_name_en + ' · ' + output.month_name_ar : output.month_name_en + ' · ' + output.weekday_en;
+          var inp = result.payload.input;
+          var out = result.payload.output;
+          var inMeta = inp.month_name_ar ? inp.month_name_en + ' · ' + inp.month_name_ar : inp.month_name_en + ' · ' + inp.weekday_en;
+          var outMeta = out.month_name_ar ? out.month_name_en + ' · ' + out.month_name_ar : out.month_name_en + ' · ' + out.weekday_en;
           var html = '<div class="highlight-grid">';
-          html += highlightCard('Input', input.iso, inputMeta);
-          html += highlightCard('Output', output.iso, outputMeta);
-          html += '</div>';
-          html += '<div class="tag-row">' + tag('Direction ' + result.payload.direction) + '</div>';
+          html += highlightCard(t('inputLabel'), inp.iso, inMeta);
+          html += highlightCard(t('outputLabel'), out.iso, outMeta);
+          html += '</div><div class="tag-row">' + tag(t('directionTag') + ' ' + result.payload.direction) + '</div>';
           document.getElementById(prefix + '-output').innerHTML = html;
-        } catch (_error) {
-          showError(prefix, 'Network error while converting the date.');
+        } catch (_e) {
+          showError(prefix, t('netHijri'));
         } finally {
-          setBusy(prefix, false, 'Convert Date');
+          setBusy(prefix, false);
         }
       }
 
       async function handleHolidays() {
         var prefix = 'holidays';
         clearResult(prefix);
-        setBusy(prefix, true, 'Loading...');
+        setBusy(prefix, true, 'loading');
         try {
           var result = await apiGet('/holidays', {
             year: document.getElementById('holidays-year').value,
@@ -1162,30 +1441,29 @@ export function buildUI(proxySecret: string): string {
           updateStatus(prefix, result);
           showRaw(prefix, result.payload);
           if (!result.response.ok) {
-            showError(prefix, result.payload.message || 'Holiday lookup failed.');
+            showError(prefix, result.payload.message || t('holidayErr'));
             return;
           }
-
           var html = '<div class="timeline">';
-          result.payload.holidays.forEach(function (holiday) {
+          result.payload.holidays.forEach(function (h) {
             html += '<article class="timeline-card">';
-            html += '<div class="timeline-date">' + escapeHtml(holiday.gregorian.iso) + '<br />' + escapeHtml(holiday.hijri.iso) + '</div>';
-            html += '<div><h3>' + escapeHtml(holiday.name_en) + '</h3><p><span class="arabic" style="font-size:20px;display:block;margin-bottom:4px">' + escapeHtml(holiday.name_ar) + '</span>' + escapeHtml(holiday.description) + '</p><div class="tag-row">' + tag(holiday.category) + tag(holiday.gregorian.month_name_en) + '</div></div>';
+            html += '<div class="timeline-date">' + escapeHtml(h.gregorian.iso) + '<br />' + escapeHtml(h.hijri.iso) + '</div>';
+            html += '<div><h3>' + escapeHtml(h.name_en) + '</h3><p><span class="arabic" style="font-size:20px;display:block;margin-bottom:4px">' + escapeHtml(h.name_ar) + '</span>' + escapeHtml(h.description) + '</p><div class="tag-row">' + tag(h.category) + tag(h.gregorian.month_name_en) + '</div></div>';
             html += '</article>';
           });
           html += '</div>';
           document.getElementById(prefix + '-output').innerHTML = html;
-        } catch (_error) {
-          showError(prefix, 'Network error while loading Islamic holidays.');
+        } catch (_e) {
+          showError(prefix, t('netHolidays'));
         } finally {
-          setBusy(prefix, false, 'Load Holidays');
+          setBusy(prefix, false);
         }
       }
 
       async function handleNames() {
         var prefix = 'names';
         clearResult(prefix);
-        setBusy(prefix, true, 'Loading...');
+        setBusy(prefix, true, 'loading');
         try {
           var params = {};
           var number = document.getElementById('names-number').value;
@@ -1194,12 +1472,11 @@ export function buildUI(proxySecret: string): string {
           updateStatus(prefix, result);
           showRaw(prefix, result.payload);
           if (!result.response.ok) {
-            showError(prefix, result.payload.message || 'Names lookup failed.');
+            showError(prefix, result.payload.message || t('namesErr'));
             return;
           }
-
-          var html = '<div class="tag-row">' + tag(result.payload.count + ' result' + (result.payload.count === 1 ? '' : 's')) + '</div>';
-          html += '<div class="names-grid">';
+          var countWord = result.payload.count === 1 ? t('result') : t('results');
+          var html = '<div class="tag-row">' + tag(result.payload.count + ' ' + countWord) + '</div><div class="names-grid">';
           result.payload.items.forEach(function (item) {
             html += '<article class="name-card">';
             html += '<div><span class="name-number">' + escapeHtml(String(item.number)) + '</span><div class="arabic">' + escapeHtml(item.arabic) + '</div><h3>' + escapeHtml(item.transliteration) + '</h3></div>';
@@ -1208,17 +1485,17 @@ export function buildUI(proxySecret: string): string {
           });
           html += '</div>';
           document.getElementById(prefix + '-output').innerHTML = html;
-        } catch (_error) {
-          showError(prefix, 'Network error while loading the Names of Allah.');
+        } catch (_e) {
+          showError(prefix, t('netNames'));
         } finally {
-          setBusy(prefix, false, 'Get Names');
+          setBusy(prefix, false);
         }
       }
 
       async function handleZakat() {
         var prefix = 'zakat';
         clearResult(prefix);
-        setBusy(prefix, true, 'Calculating...');
+        setBusy(prefix, true, 'calculating');
         try {
           var result = await apiGet('/zakat', {
             savings: document.getElementById('zakat-savings').value,
@@ -1230,29 +1507,26 @@ export function buildUI(proxySecret: string): string {
           updateStatus(prefix, result);
           showRaw(prefix, result.payload);
           if (!result.response.ok) {
-            showError(prefix, result.payload.message || 'Zakat calculation failed.');
+            showError(prefix, result.payload.message || t('zakatErr'));
             return;
           }
-
           var html = '<div class="zakat-grid">';
-          html += '<article class="highlight-card"><small class="metric-label">Zakat Due</small><div class="big-number">' + money(result.payload.zakat_due) + '</div><p class="metric-footnote">Applied rate: ' + escapeHtml(String(result.payload.zakat_rate * 100)) + '%</p></article>';
-          html += '<article class="result-card"><small class="metric-label">Total Wealth</small><div class="metric-value">' + money(result.payload.total_wealth) + '</div><div class="sub-value">Savings + gold + silver</div></article>';
-          html += '<article class="result-card"><small class="metric-label">Status</small><div class="metric-value">' + escapeHtml(result.payload.is_obligatory ? 'Obligatory' : 'Below Nisab') + '</div><div class="sub-value">Preferred threshold ' + money(result.payload.nisab.preferred_threshold) + '</div></article>';
-          html += '</div>';
-          html += '<div class="highlight-grid">';
-          html += highlightCard('Gold Standard', money(result.payload.nisab.gold_standard), result.payload.standards.gold ? 'Threshold reached' : 'Threshold not reached');
-          html += highlightCard('Silver Standard', money(result.payload.nisab.silver_standard), result.payload.standards.silver ? 'Threshold reached' : 'Threshold not reached');
-          html += '</div>';
-          html += '<div class="tag-row">';
-          html += tag('Savings ' + money(result.payload.assets.savings));
-          html += tag('Gold value ' + money(result.payload.assets.gold_value));
-          html += tag('Silver value ' + money(result.payload.assets.silver_value));
+          html += '<article class="highlight-card"><small class="metric-label">' + escapeHtml(t('zakatDue')) + '</small><div class="big-number">' + money(result.payload.zakat_due) + '</div><p class="metric-footnote">' + escapeHtml(t('appliedRate')) + ': ' + escapeHtml(String(result.payload.zakat_rate * 100)) + '%</p></article>';
+          html += '<article class="result-card"><small class="metric-label">' + escapeHtml(t('totalWealth')) + '</small><div class="metric-value">' + money(result.payload.total_wealth) + '</div><div class="sub-value">' + escapeHtml(t('wealthDesc')) + '</div></article>';
+          html += '<article class="result-card"><small class="metric-label">' + escapeHtml(t('statusLabel')) + '</small><div class="metric-value">' + escapeHtml(result.payload.is_obligatory ? t('obligatory') : t('belowNisab')) + '</div><div class="sub-value">' + escapeHtml(t('preferredThreshold')) + ' ' + money(result.payload.nisab.preferred_threshold) + '</div></article>';
+          html += '</div><div class="highlight-grid">';
+          html += highlightCard(t('goldStandard'), money(result.payload.nisab.gold_standard), result.payload.standards.gold ? t('thresholdReached') : t('thresholdNotReached'));
+          html += highlightCard(t('silverStandard'), money(result.payload.nisab.silver_standard), result.payload.standards.silver ? t('thresholdReached') : t('thresholdNotReached'));
+          html += '</div><div class="tag-row">';
+          html += tag(t('savingsTag') + ' ' + money(result.payload.assets.savings));
+          html += tag(t('goldValueTag') + ' ' + money(result.payload.assets.gold_value));
+          html += tag(t('silverValueTag') + ' ' + money(result.payload.assets.silver_value));
           html += '</div>';
           document.getElementById(prefix + '-output').innerHTML = html;
-        } catch (_error) {
-          showError(prefix, 'Network error while calculating Zakat.');
+        } catch (_e) {
+          showError(prefix, t('netZakat'));
         } finally {
-          setBusy(prefix, false, 'Calculate Zakat');
+          setBusy(prefix, false);
         }
       }
 
@@ -1269,8 +1543,7 @@ export function buildUI(proxySecret: string): string {
       }
 
       function money(value) {
-        var amount = Number(value || 0);
-        return '$' + amount.toFixed(2);
+        return '$' + Number(value || 0).toFixed(2);
       }
 
       function escapeHtml(value) {
