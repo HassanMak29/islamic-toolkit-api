@@ -1,15 +1,20 @@
 import { Hono } from "hono";
+import { calendarIds, findCalendar } from "../data/calendars.js";
 import type {
+  CalendarReference,
   Env,
   GregorianDateInfo,
   HijriConversionResponse,
   HijriDateInfo,
 } from "../types.js";
+import { buildHijriDateInfo } from "../utils/calendar.js";
 import {
-  buildHijriDateInfo,
-  gregorianToHijriInfo,
-  hijriToGregorianInfo,
-} from "../utils/calendar.js";
+  defaultCalendarId,
+  gregorianToHijriInCalendar,
+  hijriToGregorianInCalendar,
+  toCalendarInfo,
+} from "../utils/calendar-system.js";
+import { buildGregorianDateInfo } from "../utils/time.js";
 import { parseEnum, parseInteger, parseIsoDate } from "../utils/validation.js";
 
 const hijriRoute = new Hono<{ Bindings: Env }>();
@@ -60,8 +65,23 @@ hijriRoute.get("/hijri", (c) => {
     );
   }
 
+  const calendarId = (c.req.query("calendar") ?? defaultCalendarId())
+    .trim()
+    .toLowerCase();
+  const calendar = findCalendar(calendarId);
+  if (!calendar) {
+    return c.json(
+      {
+        error: "Bad Request",
+        message: `The \`calendar\` query parameter must be one of: ${calendarIds().join(", ")}.`,
+      },
+      400,
+    );
+  }
+
   let input: GregorianDateInfo | HijriDateInfo;
   let output: GregorianDateInfo | HijriDateInfo;
+  let calendarReference: CalendarReference;
 
   if (directionResult.value === "toHijri") {
     const dateResult = parseIsoDate(c.req.query("date"));
@@ -69,53 +89,72 @@ hijriRoute.get("/hijri", (c) => {
       return c.json({ error: "Bad Request", message: dateResult.message }, 400);
     }
 
-    input = {
-      year: dateResult.value.year,
-      month: dateResult.value.month,
-      day: dateResult.value.day,
-      iso: dateResult.value.iso,
-      month_name_en: new Intl.DateTimeFormat("en-US", {
-        month: "long",
-        timeZone: "UTC",
-      }).format(
-        new Date(
-          Date.UTC(
-            dateResult.value.year,
-            dateResult.value.month - 1,
-            dateResult.value.day,
-          ),
-        ),
-      ),
-      weekday_en: new Intl.DateTimeFormat("en-US", {
-        weekday: "long",
-        timeZone: "UTC",
-      }).format(
-        new Date(
-          Date.UTC(
-            dateResult.value.year,
-            dateResult.value.month - 1,
-            dateResult.value.day,
-          ),
-        ),
-      ),
-    };
-    output = gregorianToHijriInfo(
+    const converted = gregorianToHijriInCalendar(
+      calendar.id,
       dateResult.value.year,
       dateResult.value.month,
       dateResult.value.day,
     );
+    if (!converted) {
+      return c.json(
+        {
+          error: "Bad Request",
+          message:
+            "The date could not be converted with the requested Hijri calendar.",
+        },
+        400,
+      );
+    }
+
+    input = buildGregorianDateInfo(
+      dateResult.value.year,
+      dateResult.value.month,
+      dateResult.value.day,
+      "UTC",
+    );
+    output = buildHijriDateInfo(
+      converted.hijri_year,
+      converted.hijri_month,
+      converted.hijri_day,
+    );
+    calendarReference = {
+      ...toCalendarInfo(calendar),
+      month_provenance: converted.month_provenance,
+      month_length: converted.month_length,
+    };
   } else {
     const hijriInput = parseHijriInput(c.req.query("date"));
     if (!hijriInput.ok) {
       return c.json({ error: "Bad Request", message: hijriInput.message }, 400);
     }
 
+    const converted = hijriToGregorianInCalendar(
+      calendar.id,
+      hijriInput.value.year,
+      hijriInput.value.month,
+      hijriInput.value.day,
+    );
+    if ("error" in converted) {
+      return c.json({ error: "Bad Request", message: converted.error }, 400);
+    }
+
     input = hijriInput.value;
-    output = hijriToGregorianInfo(input.year, input.month, input.day, "UTC");
+    output = buildGregorianDateInfo(
+      converted.year,
+      converted.month,
+      converted.day,
+      "UTC",
+    );
+    calendarReference = {
+      ...toCalendarInfo(calendar),
+      month_provenance: converted.month_provenance,
+      month_length: converted.month_length,
+    };
   }
 
   const body: HijriConversionResponse = {
     direction: directionResult.value,
+    calendar: calendarReference,
     input,
     output,
   };

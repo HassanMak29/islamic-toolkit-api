@@ -843,7 +843,8 @@ export function buildUI(proxySecret: string): string {
         </div>
         <div class="form-grid">
           <div><label for="hijri-date" data-i18n="dateLabel">Date</label><input id="hijri-date" type="date" /></div>
-          <div><label for="hijri-direction" data-i18n="directionLabel">Direction</label><select id="hijri-direction"><option value="toHijri">Gregorian to Hijri</option><option value="toGregorian">Hijri to Gregorian</option></select></div>
+          <div><label for="hijri-direction" data-i18n="directionLabel">Direction</label><select id="hijri-direction"><option value="toHijri" data-i18n="hijriToHijri">Gregorian to Hijri</option><option value="toGregorian" data-i18n="hijriToGregorian">Hijri to Gregorian</option></select></div>
+          <div><label for="hijri-calendar" data-i18n="hijriCalendarLabel">Hijri calendar</label><select id="hijri-calendar"><option value="umm-al-qura">Umm al-Qura — Saudi Arabia</option><option value="algeria">Algeria — الجزائر</option><option value="egypt">Egypt — مصر</option><option value="morocco">Morocco — المغرب</option><option value="tunisia">Tunisia — تونس</option></select></div>
         </div>
         <div class="form-actions">
           <button type="button" class="ghost-btn" id="hijri-sample-btn" data-i18n="useSampleDate">Use 1446-09-01</button>
@@ -865,7 +866,8 @@ export function buildUI(proxySecret: string): string {
         </div>
         <div class="form-grid">
           <div><label for="holidays-year" data-i18n="yearLabel">Year</label><input id="holidays-year" type="number" min="1" max="3000" /></div>
-          <div><label for="holidays-calendar" data-i18n="calendarLabel">Calendar</label><select id="holidays-calendar"><option value="gregorian">Gregorian</option><option value="hijri">Hijri</option></select></div>
+          <div><label for="holidays-calendar" data-i18n="calendarLabel">Calendar</label><select id="holidays-calendar"><option value="gregorian" data-i18n="calGregorian">Gregorian</option><option value="hijri" data-i18n="calHijri">Hijri</option></select></div>
+          <div><label for="holidays-country" data-i18n="countryLabel">Country</label><select id="holidays-country"><option value="" data-i18n="globalCalendar">Global (Umm al-Qura)</option><option value="DZ">Algeria — الجزائر</option><option value="EG">Egypt — مصر</option><option value="MA">Morocco — المغرب</option><option value="TN">Tunisia — تونس</option><option value="SA">Saudi Arabia — السعودية</option></select></div>
         </div>
         <div class="form-actions">
           <button type="button" class="btn" id="holidays-submit-btn" data-i18n="loadHolidays">Load Holidays</button>
@@ -961,6 +963,7 @@ export function buildUI(proxySecret: string): string {
           hijriSubtitle: 'Convert between Gregorian and Hijri dates with explicit month metadata so clients can render the result without additional lookup tables.',
           hijriBadge: 'Bidirectional conversion',
           directionLabel: 'Direction', hijriToHijri: 'Gregorian to Hijri', hijriToGregorian: 'Hijri to Gregorian',
+          hijriCalendarLabel: 'Hijri calendar', countryLabel: 'Country', globalCalendar: 'Global (Umm al-Qura)', monthProvenance: 'Month source',
           useSampleDate: 'Use 1446-09-01', convertDate: 'Convert Date',
           holidaysTitle: 'Islamic Holiday Timeline',
           holidaysSubtitle: 'Query by Gregorian or Hijri year and get back a sorted holiday list with both calendar systems precomputed for your interface.',
@@ -1042,6 +1045,7 @@ export function buildUI(proxySecret: string): string {
           hijriSubtitle: 'حوّل بين التاريخين الميلادي والهجري مع بيانات وصفية للشهر تتيح للعميل عرض النتيجة مباشرةً.',
           hijriBadge: 'تحويل ثنائي الاتجاه',
           directionLabel: 'الاتجاه', hijriToHijri: 'من الميلادي إلى الهجري', hijriToGregorian: 'من الهجري إلى الميلادي',
+          hijriCalendarLabel: 'التقويم الهجري المعتمد', countryLabel: 'الدولة', globalCalendar: 'عالمي (أم القرى)', monthProvenance: 'مصدر الشهر',
           useSampleDate: 'استخدم 1446-09-01', convertDate: 'تحويل التاريخ',
           holidaysTitle: 'المناسبات الإسلامية',
           holidaysSubtitle: 'استعلم بالسنة الميلادية أو الهجرية واحصل على قائمة مناسبات مرتبة مع كلا نظامي التقويم.',
@@ -1405,7 +1409,8 @@ export function buildUI(proxySecret: string): string {
         try {
           var result = await apiGet('/hijri', {
             date: document.getElementById('hijri-date').value,
-            direction: document.getElementById('hijri-direction').value
+            direction: document.getElementById('hijri-direction').value,
+            calendar: document.getElementById('hijri-calendar').value
           });
           updateStatus(prefix, result);
           showRaw(prefix, result.payload);
@@ -1420,7 +1425,7 @@ export function buildUI(proxySecret: string): string {
           var html = '<div class="highlight-grid">';
           html += highlightCard(t('inputLabel'), inp.iso, inMeta);
           html += highlightCard(t('outputLabel'), out.iso, outMeta);
-          html += '</div><div class="tag-row">' + tag(t('directionTag') + ' ' + result.payload.direction) + '</div>';
+          html += '</div><div class="tag-row">' + tag(t('directionTag') + ' ' + result.payload.direction) + tag(result.payload.calendar.name_en) + tag(t('monthProvenance') + ': ' + result.payload.calendar.month_provenance) + '</div>';
           document.getElementById(prefix + '-output').innerHTML = html;
         } catch (_e) {
           showError(prefix, t('netHijri'));
@@ -1434,17 +1439,20 @@ export function buildUI(proxySecret: string): string {
         clearResult(prefix);
         setBusy(prefix, true, 'loading');
         try {
-          var result = await apiGet('/holidays', {
+          var params = {
             year: document.getElementById('holidays-year').value,
             calendar: document.getElementById('holidays-calendar').value
-          });
+          };
+          var country = document.getElementById('holidays-country').value;
+          if (country) params.country = country;
+          var result = await apiGet('/holidays', params);
           updateStatus(prefix, result);
           showRaw(prefix, result.payload);
           if (!result.response.ok) {
             showError(prefix, result.payload.message || t('holidayErr'));
             return;
           }
-          var html = '<div class="timeline">';
+          var html = '<div class="tag-row">' + tag(result.payload.hijri_calendar.name_en) + (result.payload.country ? tag(result.payload.country) : '') + '</div><div class="timeline">';
           result.payload.holidays.forEach(function (h) {
             html += '<article class="timeline-card">';
             html += '<div class="timeline-date">' + escapeHtml(h.gregorian.iso) + '<br />' + escapeHtml(h.hijri.iso) + '</div>';

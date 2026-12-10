@@ -6,6 +6,7 @@ import { LOGO_SVG } from "./logo.js";
 import prayerTimesRoute from "./routes/prayer-times.js";
 import qiblaRoute from "./routes/qibla.js";
 import hijriRoute from "./routes/hijri.js";
+import calendarsRoute from "./routes/calendars.js";
 import holidaysRoute from "./routes/holidays.js";
 import namesRoute from "./routes/names.js";
 import zakatRoute from "./routes/zakat.js";
@@ -29,7 +30,7 @@ app.get("/logo.svg", (c) =>
 app.get("/health", (c) =>
   c.json({
     status: "ok",
-    version: "1.0.0",
+    version: "1.1.0",
     runtime: "Cloudflare Workers",
     timestamp: new Date().toISOString(),
   }),
@@ -39,6 +40,7 @@ app.use("/prayer-times", rapidApiAuth);
 app.use("/qibla", rapidApiAuth);
 app.use("/hijri", rapidApiAuth);
 app.use("/holidays", rapidApiAuth);
+app.use("/calendars", rapidApiAuth);
 app.use("/names", rapidApiAuth);
 app.use("/zakat", rapidApiAuth);
 
@@ -46,6 +48,7 @@ app.route("/", prayerTimesRoute);
 app.route("/", qiblaRoute);
 app.route("/", hijriRoute);
 app.route("/", holidaysRoute);
+app.route("/", calendarsRoute);
 app.route("/", namesRoute);
 app.route("/", zakatRoute);
 
@@ -54,7 +57,7 @@ app.notFound((c) => {
     {
       error: "Not Found",
       message:
-        "Unknown endpoint. Use GET /prayer-times, /qibla, /hijri, /holidays, /names, or /zakat.",
+        "Unknown endpoint. Use GET /prayer-times, /qibla, /hijri, /holidays, /calendars, /names, or /zakat.",
     },
     404,
   );

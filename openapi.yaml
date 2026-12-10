@@ -1,14 +1,15 @@
 openapi: 3.1.0
 info:
   title: Islamic Toolkit API
-  version: 1.0.0
+  version: 1.1.0
   summary: Prayer times, Qibla direction, Hijri conversion, Islamic holidays, 99 Names of Allah, and Zakat calculations.
   description: |
     A halal-focused developer utility API built on Cloudflare Workers.
 
-    The API combines six practical Islamic endpoints in a single edge deployment:
+    The API combines seven practical Islamic endpoints in a single edge deployment:
     prayer times with multiple calculation methods, Qibla direction, Hijri and Gregorian
-    conversion, curated Islamic holiday data, the 99 Names of Allah, and a Zakat calculator.
+    conversion with country-specific Hijri calendars, curated Islamic holiday data,
+    the 99 Names of Allah, and a Zakat calculator.
   contact:
     name: Hassan Makhloufi
   license:
@@ -187,13 +188,88 @@ components:
         compass:
           type: string
           enum: [N, NE, E, SE, S, SW, W, NW]
+    CalendarInfo:
+      type: object
+      required:
+        [id, name_en, name_ar, country_code, authority, method, last_verified]
+      properties:
+        id:
+          type: string
+          example: algeria
+        name_en:
+          type: string
+        name_ar:
+          type: string
+        country_code:
+          type: string
+          nullable: true
+          example: DZ
+        authority:
+          type: string
+        authority_url:
+          type: string
+          nullable: true
+        method:
+          type: string
+          enum: [umm-al-qura, announced]
+        last_verified:
+          type: string
+          format: date
+        sources:
+          type: array
+          items:
+            type: string
+    CalendarReference:
+      allOf:
+        - $ref: "#/components/schemas/CalendarInfo"
+        - type: object
+          required: [month_provenance, month_length]
+          properties:
+            month_provenance:
+              type: string
+              enum: [announced, derived, estimated, calculated]
+            month_length:
+              type: integer
+              enum: [29, 30]
+    CalendarSummary:
+      allOf:
+        - $ref: "#/components/schemas/CalendarInfo"
+        - type: object
+          required: [coverage]
+          properties:
+            coverage:
+              type: object
+              required: [hijri_years, announced_months]
+              properties:
+                hijri_years:
+                  type: array
+                  items:
+                    type: integer
+                announced_months:
+                  type: array
+                  items:
+                    type: string
+                    example: "1447-09"
+    CalendarsResponse:
+      type: object
+      required: [default, calendars]
+      properties:
+        default:
+          type: string
+          example: umm-al-qura
+        calendars:
+          type: array
+          items:
+            $ref: "#/components/schemas/CalendarSummary"
     HijriConversionResponse:
       type: object
-      required: [direction, input, output]
+      required: [direction, calendar, input, output]
       properties:
         direction:
           type: string
           enum: [toHijri, toGregorian]
+        calendar:
+          $ref: "#/components/schemas/CalendarReference"
         input:
           oneOf:
             - $ref: "#/components/schemas/GregorianDateInfo"
@@ -224,11 +300,17 @@ components:
           $ref: "#/components/schemas/GregorianDateInfo"
     HolidaysResponse:
       type: object
-      required: [calendar, year, holidays]
+      required: [calendar, country, hijri_calendar, year, holidays]
       properties:
         calendar:
           type: string
           enum: [hijri, gregorian]
+        country:
+          type: string
+          nullable: true
+          example: DZ
+        hijri_calendar:
+          $ref: "#/components/schemas/CalendarInfo"
         year:
           type: integer
         holidays:
@@ -504,6 +586,14 @@ paths:
           schema:
             type: string
             enum: [toHijri, toGregorian]
+        - name: calendar
+          in: query
+          required: false
+          description: Country Hijri calendar. Defaults to umm-al-qura.
+          schema:
+            type: string
+            enum: [umm-al-qura, algeria, egypt, morocco, tunisia]
+            default: umm-al-qura
       responses:
         "200":
           description: Converted date pair
@@ -541,6 +631,13 @@ paths:
           schema:
             type: string
             enum: [gregorian, hijri]
+        - name: country
+          in: query
+          required: false
+          description: ISO 3166-1 alpha-2 country code for a country-specific Hijri calendar.
+          schema:
+            type: string
+            enum: [DZ, EG, MA, TN, SA]
       responses:
         "200":
           description: Holiday list with both calendar systems per item
@@ -554,6 +651,26 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiError"
+        "401":
+          description: Missing or invalid proxy secret
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /calendars:
+    get:
+      tags: [Calendar]
+      summary: List supported country Hijri calendars
+      description: |
+        Returns every supported calendar with its authority, verification date,
+        and the Hijri months that have announced month-start data.
+      responses:
+        "200":
+          description: Supported calendars
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CalendarsResponse"
         "401":
           description: Missing or invalid proxy secret
           content:

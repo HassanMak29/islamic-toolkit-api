@@ -30,6 +30,60 @@ export type HighLatitudeRuleName =
 export type CalendarDirection = "toHijri" | "toGregorian";
 export type CalendarView = "hijri" | "gregorian";
 
+export type CalendarMethod = "umm-al-qura" | "announced";
+
+export type MonthProvenance =
+  "announced" | "derived" | "estimated" | "calculated";
+
+export interface CalendarAnchor {
+  hijri_year: number;
+  hijri_month: number;
+  /** First Gregorian day of the Hijri month, as YYYY-MM-DD. */
+  gregorian: string;
+}
+
+export interface CalendarDefinition {
+  id: string;
+  name_en: string;
+  name_ar: string;
+  country_code: string | null;
+  authority: string;
+  authority_url: string | null;
+  method: CalendarMethod;
+  last_verified: string;
+  sources: string[];
+  anchors: CalendarAnchor[];
+}
+
+export interface CalendarInfo {
+  id: string;
+  name_en: string;
+  name_ar: string;
+  country_code: string | null;
+  authority: string;
+  authority_url: string | null;
+  method: CalendarMethod;
+  last_verified: string;
+  sources: string[];
+}
+
+export interface CalendarSummary extends CalendarInfo {
+  coverage: {
+    hijri_years: number[];
+    announced_months: string[];
+  };
+}
+
+export interface CalendarReference extends CalendarInfo {
+  month_provenance: MonthProvenance;
+  month_length: number;
+}
+
+export interface CalendarsResponse {
+  default: string;
+  calendars: CalendarSummary[];
+}
+
 export type CompassDirection =
   "N" | "NE" | "E" | "SE" | "S" | "SW" | "W" | "NW";
 
@@ -122,12 +176,15 @@ export interface QiblaResponse {
 
 export interface HijriConversionResponse {
   direction: CalendarDirection;
+  calendar: CalendarReference;
   input: HijriDateInfo | GregorianDateInfo;
   output: HijriDateInfo | GregorianDateInfo;
 }
 
 export interface HolidaysResponse {
   calendar: CalendarView;
+  country: string | null;
+  hijri_calendar: CalendarInfo;
   year: number;
   holidays: Array<{
     slug: string;

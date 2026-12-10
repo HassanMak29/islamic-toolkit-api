@@ -53,6 +53,50 @@ describe("GET /holidays", () => {
     );
   });
 
+  it("shifts holidays to the requested country calendar", async () => {
+    const { res } = await GET(
+      appFetch,
+      "/holidays?year=2025&calendar=gregorian&country=MA",
+      makeEnv(),
+    );
+    const body = (await res.json()) as {
+      country: string;
+      hijri_calendar: { id: string };
+      holidays: Array<{ slug: string; gregorian: { iso: string } }>;
+    };
+    expect(res.status).toBe(200);
+    expect(body.country).toBe("MA");
+    expect(body.hijri_calendar.id).toBe("morocco");
+    expect(
+      body.holidays.find((holiday) => holiday.slug === "ramadan-begins")
+        ?.gregorian.iso,
+    ).toBe("2025-03-02");
+  });
+
+  it("defaults to Umm al-Qura when no country is given", async () => {
+    const { res } = await GET(appFetch, "/holidays?year=2026", makeEnv());
+    const body = (await res.json()) as {
+      country: string | null;
+      hijri_calendar: { id: string };
+      holidays: Array<{ slug: string; gregorian: { iso: string } }>;
+    };
+    expect(body.country).toBeNull();
+    expect(body.hijri_calendar.id).toBe("umm-al-qura");
+    expect(
+      body.holidays.find((holiday) => holiday.slug === "eid-al-fitr")?.gregorian
+        .iso,
+    ).toBe("2026-03-20");
+  });
+
+  it("returns 400 for an unknown country", async () => {
+    const { res } = await GET(
+      appFetch,
+      "/holidays?year=2026&country=XX",
+      makeEnv(),
+    );
+    expect(res.status).toBe(400);
+  });
+
   it("returns holidays in a requested Hijri year", async () => {
     const { res } = await GET(
       appFetch,

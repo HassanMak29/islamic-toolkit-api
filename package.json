@@ -1,6 +1,6 @@
 {
   "name": "islamic-toolkit-api",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Islamic Toolkit API — prayer times, Qibla, Hijri calendar, holidays, 99 Names, and Zakat calculator",
   "scripts": {
     "dev": "wrangler dev",
