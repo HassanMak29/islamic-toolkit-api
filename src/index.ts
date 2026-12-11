@@ -18,7 +18,7 @@ const app = new Hono<{ Bindings: Env }>();
 app.use("*", secureHeaders());
 app.use("*", cors({ origin: "*", allowMethods: ["GET", "OPTIONS"] }));
 
-app.get("/", (c) => c.html(buildUI(c.env.RAPIDAPI_PROXY_SECRET ?? "")));
+app.get("/", (c) => c.html(buildUI()));
 
 app.get("/logo.svg", (c) =>
   c.body(LOGO_SVG, 200, {

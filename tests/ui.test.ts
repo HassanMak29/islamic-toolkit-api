@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildUI } from "../src/ui.js";
 
 describe("buildUI", () => {
-  const html = buildUI("rapid-secret");
+  const html = buildUI();
 
   it("returns a full HTML document", () => {
     expect(html).toContain("<!DOCTYPE html>");
@@ -35,9 +35,9 @@ describe("buildUI", () => {
     expect(html).toContain("/health");
   });
 
-  it("embeds the proxy secret in the client script and stores it via localStorage", () => {
-    expect(html).toContain("rapid-secret");
+  it("persists the user-entered secret in localStorage, never in the HTML", () => {
     expect(html).toContain("localStorage");
+    expect(html).toContain("SECRET_KEY");
   });
 
   it("calls every API endpoint from the client script", () => {
@@ -47,5 +47,13 @@ describe("buildUI", () => {
     expect(html).toContain("apiGet('/holidays'");
     expect(html).toContain("apiGet('/names'");
     expect(html).toContain("apiGet('/zakat'");
+  });
+});
+
+describe("buildUI secret handling", () => {
+  it("never inlines a proxy secret into the public page", () => {
+    const html = buildUI();
+    expect(html).not.toMatch(/DEFAULT_SECRET = "[^"]+"/);
+    expect(html).toContain("var DEFAULT_SECRET = '';");
   });
 });

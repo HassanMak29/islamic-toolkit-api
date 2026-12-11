@@ -1,4 +1,11 @@
-export function buildUI(proxySecret: string): string {
+/**
+ * Renders the public playground.
+ *
+ * The proxy secret is never inlined here: `/` is a public route, so any value
+ * embedded in this HTML would be readable by anyone. Users paste the secret
+ * into the form, where it is kept in localStorage only.
+ */
+export function buildUI(): string {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1145,7 +1152,7 @@ export function buildUI(proxySecret: string): string {
       }
 
       /* ── Bootstrap ────────────────────────────────────────────────── */
-      var DEFAULT_SECRET = ${JSON.stringify(proxySecret)};
+      var DEFAULT_SECRET = '';
       var SECRET_KEY = 'islamic-toolkit-api:proxy-secret';
 
       var proxySecretInput = document.getElementById('proxy-secret');
@@ -1169,7 +1176,7 @@ export function buildUI(proxySecret: string): string {
       applyLanguage(localStorage.getItem(LANG_KEY) || 'en');
 
       function hydrateDefaults() {
-        var storedSecret = localStorage.getItem(SECRET_KEY) || DEFAULT_SECRET;
+        var storedSecret = localStorage.getItem(SECRET_KEY) || '';
         proxySecretInput.value = storedSecret || '';
 
         var today = new Date().toISOString().slice(0, 10);
